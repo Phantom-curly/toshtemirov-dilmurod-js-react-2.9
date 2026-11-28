@@ -1,15 +1,49 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Footer from '@components/Footer';
 import TaskList from '@components/TaskList';
 import NewTaskForm from '@components/NewTaskForm';
 
-let nextId = 4;
+let nextId = 0;
+
+type Task = {
+    id: number;
+    description: string;
+    completed: boolean;
+    created: Date;
+};
 
 function App() {
-    const [tasks, setTasks] = useState([
-        { id: 1, description: 'Completed task', completed: true },
-        { id: 2, description: 'Editing task', completed: false },
-    ]);
+    const [tasks, setTasks] = useState<Task[]>([]);
+    const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all');
+
+    useEffect(() => {
+        async function loadTasks() {
+            try {
+                const response = await fetch(
+                    'https://jsonplaceholder.typicode.com/todos',
+                );
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                const data: {
+                    id: number;
+                    title: string;
+                    completed: boolean;
+                }[] = await response.json();
+                const converted = data.map((item) => ({
+                    id: item.id,
+                    description: item.title,
+                    completed: item.completed,
+                    created: new Date(),
+                }));
+                nextId = Math.max(...converted.map((t) => t.id)) + 1;
+                setTasks(converted);
+            } catch (error) {
+                console.error(error);
+            }
+        }
+        loadTasks();
+    }, []);
 
     function checkTask(id: number) {
         setTasks(
@@ -43,6 +77,18 @@ function App() {
         setTasks([...tasks, newTask]);
     }
 
+    function filterTask() {
+        if (filter === 'active') return tasks.filter((t) => !t.completed);
+        if (filter === 'completed') return tasks.filter((t) => t.completed);
+        return tasks;
+    }
+
+    function clearCompleted() {
+        setTasks(tasks.filter((t) => !t.completed));
+    }
+
+    const activeCount = tasks.filter((t) => !t.completed).length;
+
     return (
         <>
             <section className="todoapp">
@@ -52,12 +98,17 @@ function App() {
                 </header>
                 <section className="main">
                     <TaskList
-                        tasks={tasks}
+                        tasks={filterTask()}
                         onCheck={checkTask}
                         onDelete={deleteTask}
                         onEdit={editTask}
                     />
-                    <Footer />
+                    <Footer
+                        filter={filter}
+                        onFilterChange={setFilter}
+                        clearCompleted={clearCompleted}
+                        activeCount={activeCount}
+                    />
                 </section>
             </section>
         </>

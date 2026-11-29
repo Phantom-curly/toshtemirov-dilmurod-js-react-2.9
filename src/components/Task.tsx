@@ -1,16 +1,19 @@
 import { useState } from 'react';
+import { formatDistanceToNow } from 'date-fns';
 
 type TaskProps = {
-    completed: boolean;
+    completed?: boolean;
     description: string;
+    created: Date;
     onCheck: () => void;
     onDelete: () => void;
     onEdit: (text: string) => void;
 };
 
 function Task({
-    completed,
+    completed = false,
     description,
+    created,
     onCheck,
     onDelete,
     onEdit,
@@ -43,6 +46,9 @@ function Task({
             ) : (
                 <label>
                     <span className="description">{description}</span>
+                    <span className="created">
+                        created {formatDistanceToNow(created)} ago
+                    </span>
                 </label>
             )}
             <div className="view">

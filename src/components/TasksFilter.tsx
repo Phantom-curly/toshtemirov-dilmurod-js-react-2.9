@@ -5,7 +5,7 @@ type TaskFilterProps = {
     onFilterChange: (state: Filter) => void;
 };
 
-function TaskFilter({ filter, onFilterChange }: TaskFilterProps) {
+function TaskFilter({ filter = 'all', onFilterChange }: TaskFilterProps) {
     return (
         <ul className="filters">
             <li>

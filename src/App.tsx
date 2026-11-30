@@ -74,7 +74,7 @@ function App() {
         };
         nextId++;
 
-        setTasks([...tasks, newTask]);
+        setTasks([newTask, ...tasks]);
     }
 
     function filterTask() {

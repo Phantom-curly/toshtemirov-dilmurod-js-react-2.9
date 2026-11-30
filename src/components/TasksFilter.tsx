@@ -1,7 +1,7 @@
 import type { Filter } from '@/types';
 
 type TaskFilterProps = {
-    filter: Filter;
+    filter?: Filter;
     onFilterChange: (state: Filter) => void;
 };
 
